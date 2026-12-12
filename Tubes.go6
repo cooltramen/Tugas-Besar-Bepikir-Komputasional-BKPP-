@@ -1,0 +1,104 @@
+package main
+
+import "fmt"
+
+func main() {
+	var jumlahKaryawan int
+	var namaKaryawan, kodeJabatan, statusGaji string
+	var hariMasuk, hariAbsen, jamLembur, skorKinerja int
+	var gajiPokok, tarifLembur, totalLembur, tunjangan, bonus, potongan, gajiBersih float64
+	var punyaTunjanganKeluarga, inputValid bool
+
+	fmt.Print("Masukkan jumlah karyawan: ")
+	fmt.Scanln(&jumlahKaryawan)
+
+	// Perulangan utama untuk setiap karyawan
+	for i := 1; i <= jumlahKaryawan; i++ {
+		fmt.Printf("\n=== Data Karyawan ke-%d ===\n", i)
+
+		fmt.Print("Masukkan nama karyawan (tanpa spasi): ")
+		fmt.Scanln(&namaKaryawan)
+
+		// Perulangan validasi kode jabatan
+		inputValid = false
+		for !inputValid {
+			fmt.Print("Kode Jabatan (MGR / SPV / STF): ")
+			fmt.Scanln(&kodeJabatan)
+
+			switch kodeJabatan {
+case "MGR":
+				gajiPokok = 10000000.0
+				tarifLembur = 50000.0
+				tunjangan = 2500000.0
+				inputValid = true
+			case "SPV":
+				gajiPokok = 7000000.0
+				tarifLembur = 35000.0
+				tunjangan = 1500000.0
+				inputValid = true
+			case "STF":
+				gajiPokok = 4500000.0
+				tarifLembur = 25000.0
+				tunjangan = 750000.0
+				inputValid = true
+			default:
+				fmt.Println("Kode jabatan tidak valid! Masukkan MGR, SPV, atau STF.")
+			}
+		}
+
+		// Tunjangan keluarga (Boolean)
+		fmt.Print("Punya tunjangan keluarga? (true/false): ")
+		fmt.Scanln(&punyaTunjanganKeluarga)
+
+		if punyaTunjanganKeluarga {
+			tunjangan += 500000.0
+		}
+
+		// Input kehadiran, lembur, dan kinerja
+		fmt.Print("Masukkan jumlah hari masuk (maks 22): ")
+		fmt.Scanln(&hariMasuk)
+
+		fmt.Print("Masukkan total jam lembur: ")
+		fmt.Scanln(&jamLembur)
+
+		fmt.Print("Masukkan skor kinerja (1-100): ")
+		fmt.Scanln(&skorKinerja)
+
+		// Potongan kehadiran & lembur
+		if hariMasuk < 22 {
+			hariAbsen = 22 - hariMasuk
+		} else {
+			hariAbsen = 0
+		}
+		potongan = float64(hariAbsen) * 100000.0
+		totalLembur = float64(jamLembur) * tarifLembur
+
+		// Bonus berdasarkan kinerja
+		if skorKinerja >= 90 {
+			bonus = gajiPokok * 0.20
+			statusGaji = "Performa_Istimewa"
+		} else if skorKinerja >= 75 {
+			bonus = gajiPokok * 0.10
+			statusGaji = "Performa_Baik"
+		} else {
+			bonus = 0.0
+			statusGaji = "Perlu_Evaluasi"
+		}
+
+		// Gaji bersih
+		gajiBersih = gajiPokok + tunjangan + totalLembur + bonus - potongan
+
+		// Output slip gaji
+		fmt.Println("----------------------------------------")
+		fmt.Printf("Nama Karyawan : %s\n", namaKaryawan)
+		fmt.Printf("Jabatan       : %s\n", kodeJabatan)
+		fmt.Printf("Status Kinerja: %s\n", statusGaji)
+		fmt.Printf("Gaji Pokok    : Rp%.0f\n", gajiPokok)
+		fmt.Printf("Tunjangan     : Rp%.0f\n", tunjangan)
+		fmt.Printf("Lembur        : Rp%.0f\n", totalLembur)
+		fmt.Printf("Bonus         : Rp%.0f\n", bonus)
+		fmt.Printf("Potongan      : Rp%.0f\n", potongan)
+		fmt.Printf("Gaji Bersih   : Rp%.0f\n", gajiBersih)
+		fmt.Println("----------------------------------------")
+	}
+}
